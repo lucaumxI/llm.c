@@ -49,6 +49,9 @@ typedef struct {
     // random shuffle related variables
     mt19937_state shuffle_rng;
     int should_shuffle;
+
+    int accum_steps;
+
     int* shard_indices;
     int* intra_shard_indices;
     // sizes in bytes
@@ -141,22 +144,28 @@ void dataloader_advance_(DataLoader *loader) {
 
 void dataloader_init(DataLoader *loader,
                      const char* filename_pattern,
-                     size_t B,
+                     size_t local_B,
                      size_t T,
                      int process_rank,
                      int num_processes,
-                     int should_shuffle) {
+                     int should_shuffle,
+                     size_t global_macro_B,
+                     size_t offset_macro_B,
+                     int accum_steps) {
+    
     loader->process_rank = process_rank;
     loader->num_processes = num_processes;
-    loader->B = B;
+    loader->B = local_B; 
     loader->T = T;
+    loader->accum_steps = accum_steps; // Salva os passos locais
     loader->tokens_file = NULL;
     loader->should_shuffle = should_shuffle;
     loader->header_bytes = HEADER_SIZE * sizeof(int);
-    loader->total_batch_size_bytes = ((loader->num_processes * (loader->B * loader->T)) * sizeof(uint16_t));
-    loader->local_batch_offset_bytes = loader->process_rank * loader->B * loader->T * sizeof(uint16_t);
+    
+    // Agora o "passo global" anda de macro_B em macro_B
+    loader->total_batch_size_bytes = (global_macro_B * loader->T) * sizeof(uint16_t);
+    loader->local_batch_offset_bytes = (offset_macro_B * loader->T) * sizeof(uint16_t);
 
-    // glob to get the list of files matching the pattern, these are our data shards
     int glob_status = glob(filename_pattern, 0, NULL, &loader->glob_result);
     if (glob_status != 0) {
         printf("Error: failed to glob pattern: %s\n", filename_pattern);
@@ -169,50 +178,53 @@ void dataloader_init(DataLoader *loader,
 
     if (should_shuffle) {
         mt19937_state shuffle_rng;
-        manual_seed(&shuffle_rng, 42 + process_rank);
+        // SEED FIXA: Garante que os nós leiam lotes adjacentes no mesmo instante
+        manual_seed(&shuffle_rng, 42); 
         loader->shuffle_rng = shuffle_rng;
         loader->shard_indices = (int*)mallocCheck(loader->glob_result.gl_pathc * sizeof(int));
         init_identity_permutation(loader->shard_indices, (int) loader->glob_result.gl_pathc);
-        loader->intra_shard_indices = NULL;  // dynamically allocated allowing different shard sizes
+        loader->intra_shard_indices = NULL;
     }
 
-    // inspect and validate all shards so we don't get any runtime errors later
-    // if too slow / too many shards, may wish to revisit later
     int64_t ntok_total = 0;
     for (int shard_index = 0; shard_index < loader->glob_result.gl_pathc; shard_index++) {
         int64_t shard_ntok = dataloader_load_shard_(loader, shard_index);
-        // we need at least one batch/shard, the way things are written right now.
-        // can be relaxed a lot later.
-        assert(shard_ntok >= (int64_t) (num_processes * B * T + 1));
+        // Corrigido para validar o macro batch
+        assert(shard_ntok >= (int64_t) (global_macro_B * T + 1));
         ntok_total += shard_ntok;
     }
-    // debugging prints
-    // printf("DataLoader: filename_pattern: %s\n", filename_pattern);
-    // printf("DataLoader: Found %ld tokens across %zu shards\n", ntok_total, loader->glob_result.gl_pathc);
 
-    // allocate all the space we'll need
-    loader->buffer = (uint16_t*)mallocCheck((B * T + 1) * sizeof(uint16_t));
-    loader->inputs = (int*)mallocCheck(B * T * sizeof(int));
-    loader->targets = (int*)mallocCheck(B * T * sizeof(int));
+    // CORREÇÃO DO BUG DE COMPILAÇÃO: Substituído 'local_B' por 'loader->B'
+    loader->buffer = (uint16_t*)mallocCheck((loader->B * T + 1) * sizeof(uint16_t));
+    loader->inputs = (int*)mallocCheck(loader->B * T * sizeof(int));
+    loader->targets = (int*)mallocCheck(loader->B * T * sizeof(int));
     loader->num_tokens = ntok_total;
 
-    // reset the loader, to initialize it
     dataloader_reset(loader);
 }
 
 void dataloader_load_batch(DataLoader* loader) {
     assert(!loader->should_shuffle || (loader->should_shuffle && loader->intra_shard_indices != NULL));
-    assert(loader->current_sample_idx < loader->shard_num_samples);
-    size_t idx = loader->should_shuffle ? loader->intra_shard_indices[loader->current_sample_idx] : loader->current_sample_idx;
-    size_t global_batch_offset_bytes = idx * loader->total_batch_size_bytes;
-    int64_t current_offset = loader->header_bytes + global_batch_offset_bytes + loader->local_batch_offset_bytes;
+    
+    // O sample index agora é o contador de micro-steps
+    size_t idx = loader->current_sample_idx; 
+    size_t macro_step = idx / loader->accum_steps;
+    size_t micro_step = idx % loader->accum_steps;
+
+    size_t shuffled_macro = loader->should_shuffle ? loader->intra_shard_indices[macro_step] : macro_step;
+    
+    size_t global_batch_offset_bytes = shuffled_macro * loader->total_batch_size_bytes;
+    size_t micro_offset_bytes = micro_step * loader->B * loader->T * sizeof(uint16_t);
+    
+    int64_t current_offset = loader->header_bytes + global_batch_offset_bytes + loader->local_batch_offset_bytes + micro_offset_bytes;
 
     size_t B = loader->B;
     size_t T = loader->T;
-    // read B*T+1 uint16_t tokens from the file into buffer
-    fseekCheck(loader->tokens_file, (int) current_offset, SEEK_SET);
+    
+    // Corrigido o cast de truncamento (long em vez de int)
+    fseekCheck(loader->tokens_file, (long) current_offset, SEEK_SET);
     freadCheck(loader->buffer, sizeof(uint16_t), B*T+1, loader->tokens_file);
-    // decode the buffer into inputs and targets (cast to int)
+    
     for (int i = 0; i < B*T; i++) {
         loader->inputs[i] = (int)loader->buffer[i];
         loader->targets[i] = (int)loader->buffer[i+1];
@@ -220,8 +232,8 @@ void dataloader_load_batch(DataLoader* loader) {
 }
 
 void dataloader_next_batch(DataLoader *loader) {
-    // if the next batch would go past the end of the file, advance the loader
-    if (loader->current_sample_idx >= loader->shard_num_samples) {
+    // Multiplica pelos passos de acumulação para avançar o shard no tempo certo
+    if (loader->current_sample_idx >= loader->shard_num_samples * loader->accum_steps) {
         dataloader_advance_(loader);
     }
     dataloader_load_batch(loader);

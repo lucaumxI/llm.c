@@ -305,6 +305,18 @@ typedef struct {
     // other run state configuration
     int batch_size; // the batch size (B) of current forward pass
     int seq_len; // the sequence length (T) of current forward pass
+
+    int global_macro_batch; // Soma de todos os local_B
+    float compute_ms;
+    float exposed_comm_ms;
+    float wait_ms;
+
+    cudaEvent_t ev_fwd_start;
+    cudaEvent_t ev_compute_end;
+    cudaEvent_t ev_nccl_end;
+    cudaEvent_t ev_wait_start;
+    cudaEvent_t ev_wait_end;
+
     int* inputs; // the input tokens for the current forward pass
     int* targets; // the target tokens for the current forward pass
     float mean_loss; // after the last backward micro-batch, will be populated with mean loss across all GPUs and micro-steps
@@ -348,6 +360,15 @@ void gpt2_init_common(GPT2 *model) {
     model->init_state = true;
     model->recompute = 1; // good default: recompute gelu but not layernorm
     model->gelu_fusion = 0; //deviceProp.major >= 9 ? 2 : 0; // default: off for now (default must match main())
+
+    model->compute_ms = 0.0f;
+    model->exposed_comm_ms = 0.0f;
+    model->wait_ms = 0.0f;
+    cudaCheck(cudaEventCreate(&model->ev_fwd_start));
+    cudaCheck(cudaEventCreate(&model->ev_compute_end));
+    cudaCheck(cudaEventCreate(&model->ev_nccl_end));
+    cudaCheck(cudaEventCreate(&model->ev_wait_start));
+    cudaCheck(cudaEventCreate(&model->ev_wait_end));
 }
 
 void gpt2_allocate_weights(GPT2 *model) {
@@ -816,7 +837,7 @@ void gpt2_backward_and_reduce(GPT2 *model, int* inputs, const int* targets, int 
 
     // accumulate the losses inside acts.losses, and kick off the backward pass inside the fused classifier
     NvtxRange classifier_and_loss_range("classifier_and_loss");
-    const float dloss = 1.0f / (float)(B * T * grad_accum_steps); // results in the uniform average loss over all elements
+    const float dloss = (float)multi_gpu_config.num_processes / (float)(model->global_macro_batch * T);
     cudaCheck(cudaMemcpy(model->targets, targets, B * T * sizeof(int), cudaMemcpyHostToDevice));
     tokenCheck(targets, B*T, V);
     fused_classifier(acts.output, acts.losses, dloss, model->targets, B, T, V, Vp, True, main_stream);
@@ -949,28 +970,45 @@ void gpt2_backward_and_reduce(GPT2 *model, int* inputs, const int* targets, int 
     encoder_backward(grads.wte, grads.wpe, scratchX, model->workload_indices, model->bucket_info,
                      dresidual, model->inputs, inputs, B, T, C, random_u32(&model->rng_state), main_stream);
 
-    // Aggregate all gradients that are not part of the transformer blocks
+    // Marca fim do compute puramente de backward
+    cudaCheck(cudaEventRecord(model->ev_compute_end, main_stream));
+
     if(last_step) {
-        // reduce all the losses within the current GPU (across all microsteps)
         global_sum_deterministic(model->accumulated_mean_loss, acts.losses, B*T, main_stream);
-        // reduce loss across GPUs to a single, final float across all microsteps and GPUs
+        
         #if MULTI_GPU
-        ncclCheck(ncclAllReduce(model->accumulated_mean_loss, model->accumulated_mean_loss, sizeof(float), ncclFloat, ncclAvg, multi_gpu_config.nccl_comm, main_stream));
+        // CORRIGIDO: ncclSum em vez de ncclAvg para não estourar a matemática com o acumulo
+        ncclCheck(ncclAllReduce(model->accumulated_mean_loss, model->accumulated_mean_loss, sizeof(float), ncclFloat, ncclSum, multi_gpu_config.nccl_comm, main_stream));
         #endif
+        
         cudaCheck(cudaMemcpyAsync(&model->mean_loss, model->accumulated_mean_loss, sizeof(float), cudaMemcpyDeviceToHost, main_stream));
-        // reduce the gradients for non-transformer block parameters
+        
         floatX* const pointers[] = {grads.wte, grads.wpe, grads.lnfw, grads.lnfb};
         const size_t nelem[] = {Vp * C, T * C, C, C};
+        
+        // Dispara os reduces para a NCCL STREAM
         multi_gpu_async_reduce_gradient(pointers, nelem, &multi_gpu_config, main_stream);
+        
+        // Registra o evento de FIM DA REDE na stream do NCCL
+        cudaCheck(cudaEventRecord(model->ev_nccl_end, multi_gpu_config.nccl_stream));
     }
 
     cudaCheck(cudaDeviceSynchronize());
+    
+    // --- CÁLCULO DOS TEMPOS DESTE MICRO-STEP ---
+    float t_comp = 0.0f;
+    cudaEventElapsedTime(&t_comp, model->ev_fwd_start, model->ev_compute_end);
+    model->compute_ms += t_comp; // Acumula compute de todos os micro-steps
+
     if(last_step) {
-        model->mean_loss /= B*T*grad_accum_steps;
+        float t_nccl = 0.0f;
+        cudaEventElapsedTime(&t_nccl, model->ev_compute_end, model->ev_nccl_end);
+        model->exposed_comm_ms += fmaxf(t_nccl, 0.0f); // Só a rede exposta (não escondida)
+        
+        model->mean_loss /= (float)(model->global_macro_batch * T);
     } else {
-        model->mean_loss = -1.f; // no loss available yet
+        model->mean_loss = -1.f;
     }
-}
 
 // Gets the offset of a specific tensor for a specific layer in the GPT2 model
 // layer_id is ignored for weights that are not part of a transformer block
@@ -1456,6 +1494,7 @@ int main(int argc, char *argv[]) {
     char nccl_init_method[256] = "mpi";  // "tcp" or "fs" or "mpi"
     char server_ip[256] = "";  // used if init_method set to "tcp" -> set to your server ip address
     char fs_path[256] = "";  // used if init_method set to "fs" -> set to a shared filesystem path
+
     for (int i = 1; i < argc; i+=2) {
         if (i + 1 >= argc) { error_usage(); } // must have arg after flag
         if (argv[i][0] != '-') { error_usage(); } // must start with dash
@@ -1504,12 +1543,39 @@ int main(int argc, char *argv[]) {
     multi_gpu_config = multi_gpu_config_init(num_processes, process_rank, gpus_per_node, server_ip, fs_path, nccl_init_method);
     common_start(override_enable_tf32, false); // common init code for train/test/profile
 
+    // --- INÍCIO DA LÓGICA DE ACUMULAÇÃO ASSIMÉTRICA ---
+    int local_accum = 1;
+    int global_macro_B = B * multi_gpu_config.num_processes;
+    int offset_B = B * multi_gpu_config.process_rank;
+
+    if (multi_gpu_config.num_processes == 2) {
+        // Exemplo: GPUs processam 16 tokens por passo cada.
+        int B_rank0 = 8;
+        int accum_rank0 = 2; 
+        
+        int B_rank1 = 16;
+        int accum_rank1 = 1; 
+        
+        B = (multi_gpu_config.process_rank == 0) ? B_rank0 : B_rank1; 
+        local_accum = (multi_gpu_config.process_rank == 0) ? accum_rank0 : accum_rank1;
+        
+        int macro_B_rank0 = B_rank0 * accum_rank0;
+        int macro_B_rank1 = B_rank1 * accum_rank1;
+        
+        global_macro_B = macro_B_rank0 + macro_B_rank1;
+        offset_B = (multi_gpu_config.process_rank == 0) ? 0 : macro_B_rank0;
+    }
+    
+    grad_accum_steps = local_accum;
+    int tokens_per_fwdbwd = global_macro_B * T; 
+    // --- FIM DA LÓGICA DE ACUMULAÇÃO ASSIMÉTRICA ---
+
     // should do a bit more error checking here
     assert(warmup_iterations >= 0);
     if (output_log_dir != NULL) {
         assert(strlen(output_log_dir) < 400); // careful bunch of hardcoded snprintf around this
     }
-    int tokens_per_fwdbwd = B * T * multi_gpu_config.num_processes; // one micro-batch processes this many tokens
+    int tokens_per_fwdbwd = global_B * T; // Usa o batch global real
     // calculate sensible default for total batch size as assuming no gradient accumulation
     if (total_batch_size == -1) { total_batch_size = tokens_per_fwdbwd; }
     // in the future, we might want to set gelu fusion to 2 for SM90+ and 0 for other GPUs
@@ -1601,8 +1667,8 @@ int main(int argc, char *argv[]) {
     // build DataLoaders for both train and val
     int permute_train_loader = (overfit_single_batch == 1) ? 0 : 1;
     DataLoader train_loader, val_loader;
-    dataloader_init(&train_loader, train_data_pattern, B, T, multi_gpu_config.process_rank, multi_gpu_config.num_processes, permute_train_loader);
-    dataloader_init(&val_loader, val_data_pattern, B, T, multi_gpu_config.process_rank, multi_gpu_config.num_processes, 0);
+    dataloader_init(&train_loader, train_data_pattern, B, T, multi_gpu_config.process_rank, multi_gpu_config.num_processes, permute_train_loader, global_macro_B, offset_B, grad_accum_steps);
+    dataloader_init(&val_loader, val_data_pattern, B, T, multi_gpu_config.process_rank, multi_gpu_config.num_processes, 0, global_macro_B, offset_B, grad_accum_steps);
     // figure out the number of training steps we will run for
     int train_num_batches = max_steps; // passed in from command line
     if (train_num_batches == -1) {
@@ -1675,6 +1741,7 @@ int main(int argc, char *argv[]) {
     // if we found a checkpoint to resume from, load the optimization state
     int step = 0;
     gpt2_allocate_state(&model, B, T);
+    model.global_macro_batch = global_macro_B;
     if (resuming == 1) {
         snprintf(filename_buffer, sizeof(filename_buffer), "%s/state_%08d_%05d.bin", output_log_dir, resume_max_step, multi_gpu_config.process_rank);
         load_state(&step, &model, &train_loader, filename_buffer);
@@ -1724,7 +1791,8 @@ int main(int argc, char *argv[]) {
                 val_loss += gpt2_validate(&model, val_loader.inputs, val_loader.targets, B, T);
             }
             val_loss /= val_num_batches;
-            val_loss = multi_gpu_cpu_float_sum(val_loss, &multi_gpu_config) / multi_gpu_config.num_processes;
+            // Ponderando a perda do nó pelo tamanho macro dele antes de somar e dividir pelo global
+            val_loss = multi_gpu_cpu_float_sum(val_loss * (B * grad_accum_steps), &multi_gpu_config) / global_macro_B;
             printf0("val loss %f\n", val_loss);
             logger_log_val(&logger, step, val_loss);
         }
@@ -1824,14 +1892,25 @@ int main(int argc, char *argv[]) {
             dataloader_reset(&train_loader);
         }
         // do one training step, doing forward/backward/update on total_batch_size tokens
+
+        cudaCheck(cudaEventRecord(model.ev_wait_start, main_stream));
+        multi_gpu_barrier(&multi_gpu_config);
+        cudaCheck(cudaEventRecord(model.ev_wait_end, main_stream));
+        cudaCheck(cudaEventSynchronize(model.ev_wait_end));
+        
+        float wait_ms = 0.0f;
+        cudaEventElapsedTime(&wait_ms, model.ev_wait_start, model.ev_wait_end);
+        model.wait_ms += wait_ms;
+
         cudaCheck(cudaEventRecord(start));
         // gradient and loss accumulation loop over micro-batches
         for (int micro_step = 0; micro_step < grad_accum_steps; micro_step++) {
-            // fetch the next data batch
             dataloader_next_batch(&train_loader);
-            // forward pass. note that we pass in grad_accum_steps, which scales down the loss
+            
+            // Marca o início do compute do micro-step
+            cudaCheck(cudaEventRecord(model.ev_fwd_start, main_stream));
+            
             gpt2_forward(&model, train_loader.inputs, B, T);
-            // backward pass. all model params accumulate gradients with += inside this inner loop
             gpt2_backward_and_reduce(&model, train_loader.inputs, train_loader.targets, grad_accum_steps, micro_step);
         }
         float zloss = (float)(update_detector(&loss_outlier_detector, (double)model.mean_loss)); // loss z-score
@@ -1868,10 +1947,25 @@ int main(int argc, char *argv[]) {
             ema_tokens_per_second = 0.95f * ema_tokens_per_second + 0.05f * tokens_per_second;
             bias_corrected_ema_tokens_per_second = ema_tokens_per_second / (1.0f - powf(0.95f, step));
         }
+
+        size_t tokens_processed = (size_t)global_macro_B * T;
+
         float mfu = gpt2_estimate_mfu(&model, B * T * grad_accum_steps, time_elapsed_ms / 1000.0f);
-        printf0("step %4d/%d | loss %7.6f (%+.2fz)| norm %6.4f (%+.2fz)| lr %.2e | %.2f ms | %.1f%% bf16 MFU | %.0f tok/s\n",
-                step + 1, train_num_batches, model.mean_loss, zloss, grad_norm, zgrad, step_learning_rate,
-                time_elapsed_ms, 100*mfu, bias_corrected_ema_tokens_per_second);
+        printf0("step %4d/%d | loss %7.6f | lr %.2e | total %.2f ms | compute %.2f ms | comm exposta %.2f ms | espera %.2f ms\n",
+                step + 1, train_num_batches, model.mean_loss, step_learning_rate,
+                time_elapsed_ms, model.compute_ms, model.exposed_comm_ms, model.wait_ms);
+        
+        // Log individual por máquina (escreve no disco ignorando o Rank0 exclusive)
+        FILE *fp = fopenCheck(multi_gpu_config.process_rank == 0 ? "metrics_rank0.csv" : "metrics_rank1.csv", "a");
+        if (step == 0) fprintf(fp, "step,total_ms,compute_ms,exposed_comm_ms,wait_ms\n");
+        fprintf(fp, "%d,%.2f,%.2f,%.2f,%.2f\n", step + 1, time_elapsed_ms, model.compute_ms, model.exposed_comm_ms, model.wait_ms);
+        fcloseCheck(fp);
+
+        // Zera acumuladores para o próximo passo
+        model.compute_ms = 0.0f;
+        model.exposed_comm_ms = 0.0f;
+        model.wait_ms = 0.0f;
+
         if(log_gpu_every > 0 && (step + 1) % log_gpu_every == 0) {
             GPUUtilInfo gpu_info = get_gpu_utilization_info();
             printf0("                  compute %2.1f%% | memory: %2.1f%% | fan: %2d%% | %4d MHz / %4d MHz | %3d W / %3d W | %d°C / %d°C | %s\n",
