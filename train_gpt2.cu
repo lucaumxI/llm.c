@@ -1543,46 +1543,44 @@ int main(int argc, char *argv[]) {
     multi_gpu_config = multi_gpu_config_init(num_processes, process_rank, gpus_per_node, server_ip, fs_path, nccl_init_method);
     common_start(override_enable_tf32, false); // common init code for train/test/profile
 
-    // --- INÍCIO DA LÓGICA DE ACUMULAÇÃO ASSIMÉTRICA ---
-    int local_accum = 1;
-    int global_macro_B = B * multi_gpu_config.num_processes;
-    int offset_B = B * multi_gpu_config.process_rank;
+    // --- LÓGICA DE ACUMULAÇÃO ASSIMÉTRICA ---
+int local_accum    = 1;
+int global_macro_B = B * multi_gpu_config.num_processes;
+int offset_B       = B * multi_gpu_config.process_rank;
 
-    if (multi_gpu_config.num_processes == 2) {
-        // Exemplo: GPUs processam 16 tokens por passo cada.
-        int B_rank0 = 8;
-        int accum_rank0 = 2; 
-        
-        int B_rank1 = 16;
-        int accum_rank1 = 1; 
-        
-        B = (multi_gpu_config.process_rank == 0) ? B_rank0 : B_rank1; 
-        local_accum = (multi_gpu_config.process_rank == 0) ? accum_rank0 : accum_rank1;
-        
-        int macro_B_rank0 = B_rank0 * accum_rank0;
-        int macro_B_rank1 = B_rank1 * accum_rank1;
-        
-        global_macro_B = macro_B_rank0 + macro_B_rank1;
-        offset_B = (multi_gpu_config.process_rank == 0) ? 0 : macro_B_rank0;
-    }
-    
-    grad_accum_steps = local_accum;
-    int tokens_per_fwdbwd = global_macro_B * T; 
-    // --- FIM DA LÓGICA DE ACUMULAÇÃO ASSIMÉTRICA ---
+if (multi_gpu_config.num_processes == 2) {
+    int B_rank0 = 2, accum_rank0 = 3;   // GTX 1650  (4 GB)  -> 6 seq.
+    int B_rank1 = 4, accum_rank1 = 2;   // GTX 1660S (6 GB)  -> 8 seq.
+
+    B           = (multi_gpu_config.process_rank == 0) ? B_rank0     : B_rank1;
+    local_accum = (multi_gpu_config.process_rank == 0) ? accum_rank0 : accum_rank1;
+
+    int macro_B_rank0 = B_rank0 * accum_rank0;
+    int macro_B_rank1 = B_rank1 * accum_rank1;
+    global_macro_B = macro_B_rank0 + macro_B_rank1;                 // 14
+    offset_B = (multi_gpu_config.process_rank == 0) ? 0 : macro_B_rank0;
+} else if (total_batch_size != -1) {
+    // 1 GPU: permite acumular com -b pequeno e -d (ex.: -b 2 -d 14336 -> accum = 7)
+    assert(total_batch_size % (B * T) == 0);
+    local_accum    = total_batch_size / (B * T);
+    global_macro_B = B * local_accum;
+}
+
+int grad_accum_steps = local_accum;
+int tokens_per_fwdbwd = global_macro_B * T;
+if (total_batch_size == -1) { total_batch_size = tokens_per_fwdbwd; }
+assert(total_batch_size == tokens_per_fwdbwd);
+// --- FIM ---
 
     // should do a bit more error checking here
     assert(warmup_iterations >= 0);
     if (output_log_dir != NULL) {
         assert(strlen(output_log_dir) < 400); // careful bunch of hardcoded snprintf around this
     }
-    int tokens_per_fwdbwd = global_B * T; // Usa o batch global real
     // calculate sensible default for total batch size as assuming no gradient accumulation
-    if (total_batch_size == -1) { total_batch_size = tokens_per_fwdbwd; }
     // in the future, we might want to set gelu fusion to 2 for SM90+ and 0 for other GPUs
     if (gelu_fusion == -1) { gelu_fusion = 0; } // (deviceProp.major >= 9) ? 2 : 0; } // in gpt2_init_common for test_gpt2cu...
     // calculate the number of gradient accumulation steps from the desired total batch size
-    assert(total_batch_size % tokens_per_fwdbwd == 0);
-    int grad_accum_steps = total_batch_size / tokens_per_fwdbwd;
     // if we're only overfitting a single batch for debugging, let's overfit the first batch
     // from val instead of train split, because val is smaller and faster. (train_gpt2.py does the same)
     if (overfit_single_batch == 1) { train_data_pattern = val_data_pattern; }
@@ -1947,8 +1945,6 @@ int main(int argc, char *argv[]) {
             ema_tokens_per_second = 0.95f * ema_tokens_per_second + 0.05f * tokens_per_second;
             bias_corrected_ema_tokens_per_second = ema_tokens_per_second / (1.0f - powf(0.95f, step));
         }
-
-        size_t tokens_processed = (size_t)global_macro_B * T;
 
         float mfu = gpt2_estimate_mfu(&model, B * T * grad_accum_steps, time_elapsed_ms / 1000.0f);
         printf0("step %4d/%d | loss %7.6f | lr %.2e | total %.2f ms | compute %.2f ms | comm exposta %.2f ms | espera %.2f ms\n",
