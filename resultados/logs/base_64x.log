@@ -1,0 +1,79 @@
++-----------------------+----------------------------------------------------+
+| Parameter             | Value                                              |
++-----------------------+----------------------------------------------------+
+| train data pattern    | dev/data/tinyshakespeare/tiny_shakespeare_train.bin |
+| val data pattern      | dev/data/tinyshakespeare/tiny_shakespeare_train.bin |
+| output log dir        | NULL                                               |
+| checkpoint_every      | 0                                                  |
+| resume                | 0                                                  |
+| micro batch size B    | 4                                                  |
+| sequence length T     | 256                                                |
+| total batch size      | 229376                                             |
+| LR scheduler          | cosine                                             |
+| learning rate (LR)    | 3.000000e-04                                       |
+| warmup iterations     | 0                                                  |
+| final LR fraction     | 1.000000e+00                                       |
+| weight decay          | 0.000000e+00                                       |
+| skip update lossz     | 0.000000                                           |
+| skip update gradz     | 0.000000                                           |
+| max_steps             | 3                                                  |
+| val_loss_every        | 1000                                               |
+| val_max_steps         | 1                                                  |
+| sample_every          | 0                                                  |
+| genT                  | 64                                                 |
+| overfit_single_batch  | 0                                                  |
+| use_master_weights    | disabled                                           |
+| gelu_fusion           | 0                                                  |
+| recompute             | 1                                                  |
++-----------------------+----------------------------------------------------+
+| device                | NVIDIA GeForce GTX 1660 SUPER                      |
+| peak TFlops           | -1.0                                               |
+| precision             | FP32                                               |
++-----------------------+----------------------------------------------------+
+| weight init method    | gpt2_124M.bin                                      |
+| max_sequence_length T | 1024                                               |
+| vocab_size V          | 50257                                              |
+| padded_vocab_size Vp  | 50304                                              |
+| num_layers L          | 12                                                 |
+| num_heads NH          | 12                                                 |
+| channels C            | 768                                                |
+| num_parameters        | 124475904                                          |
++-----------------------+----------------------------------------------------+
+| train_num_batches     | 3                                                  |
+| val_num_batches       | 1                                                  |
++-----------------------+----------------------------------------------------+
+| run hellaswag         | no                                                 |
++-----------------------+----------------------------------------------------+
+| Zero Optimization is disabled                                              |
+| num_processes         | 1                                                  |
+| zero_stage            | 0                                                  |
++-----------------------+----------------------------------------------------+
+HellaSwag eval not found at dev/data/hellaswag/hellaswag_val.bin, skipping its evaluation
+You can run `python dev/data/hellaswag.py` to export and use it with `-h 1`.
+num_parameters: 124475904 => bytes: 497903616
+allocated 474 MiB for model parameters
+batch_size B=4 * seq_len T=256 * num_processes=1 and total_batch_size=229376
+=> setting grad_accum_steps=224
+allocating 474 MiB for parameter gradients
+allocating 805 MiB for activations
+allocating 474 MiB for AdamW optimizer state m
+allocating 474 MiB for AdamW optimizer state v
+device memory usage: 4207 MiB / 6143 MiB
+memory per sequence: 201 MiB
+ -> estimated maximum batch size: 13
+!!!!!!!!
+WARNING:
+- The training sequence length is: T=256 (set with -t)
+- The model's max sequence length is: max_seq_len=1024
+You are attempting to train with a sequence length shorter than the model's max.
+This will lead to unused parameters in the wpe position embedding weights.
+If you know what you're doing you can ignore this warning.
+If you're like ???, you are most likely misconfiguring your training run.
+---> HINT: If you're training GPT-2 use -t 1024. If GPT-3, use -t 2048.
+!!!!!!!!
+val loss 4.483152
+step    1/3 | loss 4.563027 | lr 3.00e-04 | total 60761.08 ms | compute 60716.88 ms | comm exposta 0.26 ms | espera 0.05 ms
+step    2/3 | loss 4.578467 | lr 3.00e-04 | total 62557.04 ms | compute 62516.89 ms | comm exposta 0.14 ms | espera 0.06 ms
+step    3/3 | loss 4.215349 | lr 3.00e-04 | total 62879.20 ms | compute 62838.70 ms | comm exposta 0.14 ms | espera 0.06 ms
+val loss 4.076446
+total average iteration time: 62718.118668 ms

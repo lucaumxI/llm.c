@@ -35,3 +35,12 @@ dev/cuda/global_norm
 # log files
 *.log
 *:Zone.Identifier
+*.bin
+train_gpt2cu
+*.bak
+metrics_rank*.csv
+/*.csv
+/*.sh
+/*.pdf
+/analisa.py
+/comparacao_*.txt

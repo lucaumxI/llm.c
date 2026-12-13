@@ -1,0 +1,91 @@
++-----------------------+----------------------------------------------------+
+| Parameter             | Value                                              |
++-----------------------+----------------------------------------------------+
+| train data pattern    | dev/data/tinyshakespeare/tiny_shakespeare_train.bin |
+| val data pattern      | dev/data/tinyshakespeare/tiny_shakespeare_val.bin  |
+| output log dir        | NULL                                               |
+| checkpoint_every      | 0                                                  |
+| resume                | 0                                                  |
+| micro batch size B    | 2                                                  |
+| sequence length T     | 256                                                |
+| total batch size      | 3584                                               |
+| LR scheduler          | cosine                                             |
+| learning rate (LR)    | 3.000000e-04                                       |
+| warmup iterations     | 0                                                  |
+| final LR fraction     | 1.000000e+00                                       |
+| weight decay          | 0.000000e+00                                       |
+| skip update lossz     | 0.000000                                           |
+| skip update gradz     | 0.000000                                           |
+| max_steps             | 15                                                 |
+| val_loss_every        | 1000                                               |
+| val_max_steps         | 1                                                  |
+| sample_every          | 0                                                  |
+| genT                  | 64                                                 |
+| overfit_single_batch  | 0                                                  |
+| use_master_weights    | disabled                                           |
+| gelu_fusion           | 0                                                  |
+| recompute             | 1                                                  |
++-----------------------+----------------------------------------------------+
+| device                | NVIDIA GeForce GTX 1660 SUPER                      |
+| peak TFlops           | -1.0                                               |
+| precision             | FP32                                               |
++-----------------------+----------------------------------------------------+
+| weight init method    | gpt2_124M.bin                                      |
+| max_sequence_length T | 1024                                               |
+| vocab_size V          | 50257                                              |
+| padded_vocab_size Vp  | 50304                                              |
+| num_layers L          | 12                                                 |
+| num_heads NH          | 12                                                 |
+| channels C            | 768                                                |
+| num_parameters        | 124475904                                          |
++-----------------------+----------------------------------------------------+
+| train_num_batches     | 15                                                 |
+| val_num_batches       | 1                                                  |
++-----------------------+----------------------------------------------------+
+| run hellaswag         | no                                                 |
++-----------------------+----------------------------------------------------+
+| Zero Optimization is disabled                                              |
+| num_processes         | 1                                                  |
+| zero_stage            | 0                                                  |
++-----------------------+----------------------------------------------------+
+HellaSwag eval not found at dev/data/hellaswag/hellaswag_val.bin, skipping its evaluation
+You can run `python dev/data/hellaswag.py` to export and use it with `-h 1`.
+num_parameters: 124475904 => bytes: 497903616
+allocated 474 MiB for model parameters
+batch_size B=2 * seq_len T=256 * num_processes=1 and total_batch_size=3584
+=> setting grad_accum_steps=7
+allocating 474 MiB for parameter gradients
+allocating 402 MiB for activations
+allocating 474 MiB for AdamW optimizer state m
+allocating 474 MiB for AdamW optimizer state v
+device memory usage: 3805 MiB / 6143 MiB
+memory per sequence: 201 MiB
+ -> estimated maximum batch size: 13
+!!!!!!!!
+WARNING:
+- The training sequence length is: T=256 (set with -t)
+- The model's max sequence length is: max_seq_len=1024
+You are attempting to train with a sequence length shorter than the model's max.
+This will lead to unused parameters in the wpe position embedding weights.
+If you know what you're doing you can ignore this warning.
+If you're like ???, you are most likely misconfiguring your training run.
+---> HINT: If you're training GPT-2 use -t 1024. If GPT-3, use -t 2048.
+!!!!!!!!
+val loss 4.922152
+step    1/15 | loss 4.788633 | lr 3.00e-04 | total 911.85 ms | compute 889.81 ms | comm exposta 0.20 ms | espera 0.07 ms
+step    2/15 | loss 4.483438 | lr 3.00e-04 | total 895.40 ms | compute 878.20 ms | comm exposta 0.14 ms | espera 0.10 ms
+step    3/15 | loss 4.440876 | lr 3.00e-04 | total 893.96 ms | compute 877.83 ms | comm exposta 0.10 ms | espera 0.06 ms
+step    4/15 | loss 4.234890 | lr 3.00e-04 | total 895.64 ms | compute 878.17 ms | comm exposta 0.16 ms | espera 0.10 ms
+step    5/15 | loss 3.996029 | lr 3.00e-04 | total 897.01 ms | compute 879.24 ms | comm exposta 0.08 ms | espera 0.13 ms
+step    6/15 | loss 3.901739 | lr 3.00e-04 | total 895.35 ms | compute 879.12 ms | comm exposta 0.11 ms | espera 0.06 ms
+step    7/15 | loss 4.083972 | lr 3.00e-04 | total 896.37 ms | compute 879.18 ms | comm exposta 0.11 ms | espera 0.06 ms
+step    8/15 | loss 4.118817 | lr 3.00e-04 | total 900.61 ms | compute 883.40 ms | comm exposta 0.14 ms | espera 0.08 ms
+step    9/15 | loss 3.733253 | lr 3.00e-04 | total 902.07 ms | compute 882.90 ms | comm exposta 0.15 ms | espera 0.06 ms
+step   10/15 | loss 3.616209 | lr 3.00e-04 | total 899.48 ms | compute 883.31 ms | comm exposta 0.14 ms | espera 0.06 ms
+step   11/15 | loss 4.006428 | lr 3.00e-04 | total 899.32 ms | compute 883.24 ms | comm exposta 0.08 ms | espera 0.06 ms
+step   12/15 | loss 3.674746 | lr 3.00e-04 | total 933.67 ms | compute 917.42 ms | comm exposta 0.14 ms | espera 0.06 ms
+step   13/15 | loss 3.562788 | lr 3.00e-04 | total 901.29 ms | compute 885.02 ms | comm exposta 0.14 ms | espera 0.06 ms
+step   14/15 | loss 3.759639 | lr 3.00e-04 | total 900.60 ms | compute 883.71 ms | comm exposta 0.13 ms | espera 0.07 ms
+step   15/15 | loss 3.495180 | lr 3.00e-04 | total 939.94 ms | compute 922.80 ms | comm exposta 0.13 ms | espera 0.10 ms
+val loss 3.716501
+total average iteration time: 903.622167 ms

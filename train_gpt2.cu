@@ -1948,8 +1948,8 @@ assert(total_batch_size == tokens_per_fwdbwd);
         }
 
         float mfu = gpt2_estimate_mfu(&model, B * T * grad_accum_steps, time_elapsed_ms / 1000.0f);
-        printf0("step %4d/%d | loss %7.6f | lr %.2e | total %.2f ms | compute %.2f ms | comm exposta %.2f ms | espera %.2f ms\n",
-                step + 1, train_num_batches, model.mean_loss, step_learning_rate,
+        printf0("step %4d/%d | loss %7.6f | norm %.6f | lr %.2e | total %.2f ms | compute %.2f ms | comm exposta %.2f ms | espera %.2f ms\n",
+                step + 1, train_num_batches, model.mean_loss, grad_norm, step_learning_rate,
                 time_elapsed_ms, model.compute_ms, model.exposed_comm_ms, model.wait_ms);
         
         // Log individual por máquina (escreve no disco ignorando o Rank0 exclusive)

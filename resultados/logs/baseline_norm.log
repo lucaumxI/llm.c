@@ -1,0 +1,5 @@
+step    1/5 | loss 4.788633 | norm 14.156733 | lr 3.00e-04 | total 958.00 ms | compute 936.96 ms | comm exposta 0.18 ms | espera 0.08 ms
+step    2/5 | loss 4.483438 | norm 20.110544 | lr 3.00e-04 | total 885.19 ms | compute 866.49 ms | comm exposta 0.08 ms | espera 0.09 ms
+step    3/5 | loss 4.440876 | norm 17.423504 | lr 3.00e-04 | total 886.57 ms | compute 870.33 ms | comm exposta 0.09 ms | espera 0.06 ms
+step    4/5 | loss 4.234890 | norm 13.867744 | lr 3.00e-04 | total 887.32 ms | compute 870.05 ms | comm exposta 0.07 ms | espera 0.08 ms
+step    5/5 | loss 3.996029 | norm 10.149362 | lr 3.00e-04 | total 888.36 ms | compute 871.21 ms | comm exposta 0.09 ms | espera 0.06 ms

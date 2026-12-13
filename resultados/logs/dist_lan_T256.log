@@ -1,0 +1,224 @@
+PC:425318:425318 [0] NCCL INFO ENV/Plugin: Could not find: libnccl-env.so
+PC:425318:425318 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to eth1,eth0
+PC:425318:425318 [0] NCCL INFO Bootstrap: Using eth1:192.168.15.75<0>
+PC:425318:425341 [0] NCCL INFO Socket handshake magic 0x564ab9f2fc4b9d6c (built-in default)
+pc1660s:1061:1061 [0] NCCL INFO ENV/Plugin: Could not find: libnccl-env.so
+pc1660s:1061:1061 [0] NCCL INFO cudaDriverVersion 13030
+pc1660s:1061:1061 [0] NCCL INFO NCCL_CUMEM_ENABLE set by environment to 0.
+pc1660s:1061:1061 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to eth1,eth0
+pc1660s:1061:1061 [0] NCCL INFO Bootstrap: Using eth0:192.168.15.26<0>
+pc1660s:1061:1061 [0] NCCL INFO NCCL version 2.32.7+cuda12.9
+pc1660s:1061:1061 [0] NCCL INFO NCCL git version unknown unknown
+pc1660s:1061:1061 [0] NCCL INFO NCCL_GRAPH_MIXING_SUPPORT set by environment to 0.
+pc1660s:1061:1061 [0] NCCL INFO Comm config graphUsageMode reset to 0 by NCCL_GRAPH_MIXING_SUPPORT=0
+PC:425318:425318 [0] NCCL INFO cudaDriverVersion 13040
+PC:425318:425318 [0] NCCL INFO NCCL_CUMEM_ENABLE set by environment to 0.
+PC:425318:425318 [0] NCCL INFO NCCL version 2.32.7+cuda12.9
+PC:425318:425318 [0] NCCL INFO NCCL git version unknown unknown
+PC:425318:425318 [0] NCCL INFO NCCL_GRAPH_MIXING_SUPPORT set by environment to 0.
+PC:425318:425318 [0] NCCL INFO Comm config graphUsageMode reset to 0 by NCCL_GRAPH_MIXING_SUPPORT=0
+pc1660s:1061:1061 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so
+pc1660s:1061:1061 [0] NCCL INFO NCCL_IB_DISABLE set by environment to 1.
+pc1660s:1061:1061 [0] NCCL INFO transport/net_ib/init.cc:691 (ncclIbInit) -> 3
+
+[2026-12-07 23:28:31] pc1660s:1061:1061 [0] plugin/net.cc:229 (ncclNetPluginInit) NCCL ATTN Failed to initialize NET plugin IB
+pc1660s:1061:1061 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to eth1,eth0
+pc1660s:1061:1061 [0] NCCL INFO NET/Socket : Using [0]eth0:192.168.15.26<0>
+pc1660s:1061:1061 [0] NCCL INFO Initialized NET plugin Socket
+pc1660s:1061:1061 [0] NCCL INFO Assigned NET plugin Socket to comm
+pc1660s:1061:1061 [0] NCCL INFO RMA/Plugin: Could not find: libnccl-rma.so
+
+[2026-12-07 23:28:31] pc1660s:1061:1061 [0] misc/ibvwrap.cc:190 (wrap_ibv_alloc_pd) NCCL WARN lib wrapper not initialized.
+pc1660s:1061:1061 [0] NCCL INFO transport/net_ib/gdr.cc:55 (ibDmaBufSupportInitOnce) -> 3
+pc1660s:1061:1061 [0] NCCL INFO RMA/Plugin: Failed to initialize plugin 
+
+[2026-12-07 23:28:31] pc1660s:1061:1061 [0] transport/rma_socket.cc:32 (ncclRmaSocketProxyInit) NCCL WARN RMA/Socket : rma_socket requires GDRCopy; and GDR Copy is not available
+pc1660s:1061:1061 [0] NCCL INFO RMA/Plugin: Failed to initialize plugin 
+pc1660s:1061:1061 [0] NCCL INFO RMA/Plugin: Failed to initialize any plugin
+pc1660s:1061:1061 [0] NCCL INFO GIN/Plugin: Could not find: libnccl-gin.so
+pc1660s:1061:1061 [0] NCCL INFO GIN/Plugin: Failed to initialize any GIN plugin
+pc1660s:1061:1061 [0] NCCL INFO Using network Socket
+pc1660s:1061:1061 [0] NCCL INFO Loaded NVML from libnvidia-ml.so.1
+pc1660s:1061:1061 [0] NCCL INFO [Rank 1] ncclCommInitRank comm 0x634a1bc756b0 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0xb6d38e82ff4887e4 - Init START
+pc1660s:1061:1061 [0] NCCL INFO Socket handshake magic 0x564ab9f2fc4b9d6c (built-in default)
+PC:425318:425318 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so
+PC:425318:425318 [0] NCCL INFO NCCL_IB_DISABLE set by environment to 1.
+PC:425318:425318 [0] NCCL INFO transport/net_ib/init.cc:691 (ncclIbInit) -> 3
+
+[2026-12-07 23:28:30] PC:425318:425318 [0] plugin/net.cc:229 (ncclNetPluginInit) NCCL ATTN Failed to initialize NET plugin IB
+PC:425318:425318 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to eth1,eth0
+PC:425318:425318 [0] NCCL INFO NET/Socket : Using [0]eth1:192.168.15.75<0>
+PC:425318:425318 [0] NCCL INFO Initialized NET plugin Socket
+PC:425318:425318 [0] NCCL INFO Assigned NET plugin Socket to comm
+PC:425318:425318 [0] NCCL INFO RMA/Plugin: Could not find: libnccl-rma.so
+
+[2026-12-07 23:28:30] PC:425318:425318 [0] misc/ibvwrap.cc:190 (wrap_ibv_alloc_pd) NCCL WARN lib wrapper not initialized.
+PC:425318:425318 [0] NCCL INFO transport/net_ib/gdr.cc:55 (ibDmaBufSupportInitOnce) -> 3
+PC:425318:425318 [0] NCCL INFO RMA/Plugin: Failed to initialize plugin 
+
+[2026-12-07 23:28:30] PC:425318:425318 [0] transport/rma_socket.cc:32 (ncclRmaSocketProxyInit) NCCL WARN RMA/Socket : rma_socket requires GDRCopy; and GDR Copy is not available
+PC:425318:425318 [0] NCCL INFO RMA/Plugin: Failed to initialize plugin 
+PC:425318:425318 [0] NCCL INFO RMA/Plugin: Failed to initialize any plugin
+PC:425318:425318 [0] NCCL INFO GIN/Plugin: Could not find: libnccl-gin.so
+PC:425318:425318 [0] NCCL INFO GIN/Plugin: Failed to initialize any GIN plugin
+PC:425318:425318 [0] NCCL INFO Using network Socket
+PC:425318:425318 [0] NCCL INFO Loaded NVML from libnvidia-ml.so.1
+PC:425318:425318 [0] NCCL INFO [Rank 0] ncclCommInitRank comm 0x59a53b0dd110 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0xb6d38e82ff4887e4 - Init START
+pc1660s:1061:1061 [0] NCCL INFO RAS client listening socket at 127.0.0.1<28028>
+PC:425318:425318 [0] NCCL INFO RAS client listening socket at 127.0.0.1<28028>
+pc1660s:1061:1061 [0] NCCL INFO Bootstrap timings total 0.400873 (create 0.023808, send 0.003185, recv 0.291257, ring 0.038589, delay 0.000008)
+PC:425318:425318 [0] NCCL INFO Bootstrap timings total 0.118392 (create 0.022122, send 0.000258, recv 0.004101, ring 0.003333, delay 0.000010)
+pc1660s:1061:1061 [0] NCCL INFO NCCL_P2P_DISABLE set by environment to 1
+pc1660s:1061:1061 [0] NCCL INFO ncclTopoGetCpuAffinity: Affinity for GPU 0 is empty, ignoring. (GPU affinity =  ; CPU affinity = 0-1).
+pc1660s:1061:1061 [0] NCCL INFO Rank 1: 1 Net devices
+pc1660s:1061:1061 [0] NCCL INFO Rank 1: 0 CollNet devices
+PC:425318:425318 [0] NCCL INFO NCCL_P2P_DISABLE set by environment to 1
+PC:425318:425318 [0] NCCL INFO ncclTopoGetCpuAffinity: Affinity for GPU 0 is empty, ignoring. (GPU affinity =  ; CPU affinity = 0-1).
+PC:425318:425318 [0] NCCL INFO Rank 0: 1 Net devices
+PC:425318:425318 [0] NCCL INFO Rank 0: 0 CollNet devices
+PC:425318:425318 [0] NCCL INFO Local Net device counts across ranks: min 1 max 1
+PC:425318:425318 [0] NCCL INFO Local CollNet device counts across ranks: min 0 max 0
+PC:425318:425318 [0] NCCL INFO comm 0x59a53b0dd110 rank 0 nRanks 2 nNodes 2 localRanks 1 localRank 0 MNNVL 0
+PC:425318:425318 [0] NCCL INFO Channel 00/02 : 0 1
+PC:425318:425318 [0] NCCL INFO Channel 01/02 : 0 1
+PC:425318:425318 [0] NCCL INFO Trees [0] 1/-1/-1->0->-1 [1] -1/-1/-1->0->1
+PC:425318:425318 [0] NCCL INFO P2P Chunksize set to 131072
+PC:425318:425318 [0] NCCL INFO Simple Buffer Size set to 4194304
+PC:425318:425318 [0] NCCL INFO Tuning P2P operations with maxP2pPeers = 2
+PC:425318:425318 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so
+PC:425318:425318 [0] NCCL INFO Check P2P Type isAllDirectP2p 1 directMode 0 isAllCudaP2p 1
+PC:425318:425363 [0] NCCL INFO [Proxy Service] Device 0 CPU core 1
+PC:425318:425363 [0] NCCL INFO proxy listening socket at 192.168.15.75<47955>
+pc1660s:1061:1061 [0] NCCL INFO comm 0x634a1bc756b0 rank 1 nRanks 2 nNodes 2 localRanks 1 localRank 0 MNNVL 0
+pc1660s:1061:1061 [0] NCCL INFO Trees [0] -1/-1/-1->1->0 [1] 0/-1/-1->1->-1
+pc1660s:1061:1061 [0] NCCL INFO P2P Chunksize set to 131072
+pc1660s:1061:1061 [0] NCCL INFO Simple Buffer Size set to 4194304
+pc1660s:1061:1061 [0] NCCL INFO Tuning P2P operations with maxP2pPeers = 2
+PC:425318:425364 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 0
+pc1660s:1061:1061 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so
+pc1660s:1061:1061 [0] NCCL INFO Check P2P Type isAllDirectP2p 1 directMode 0 isAllCudaP2p 1
+pc1660s:1061:1068 [0] NCCL INFO [Proxy Service] Device 0 CPU core 0
+pc1660s:1061:1068 [0] NCCL INFO proxy listening socket at 192.168.15.26<44873>
+pc1660s:1061:1069 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 1
+pc1660s:1061:1070 [0] NCCL INFO [Proxy Progress] Device 0 CPU core 0
+pc1660s:1061:1061 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[0] [receive] via NET/Socket/0
+PC:425318:425318 [0] NCCL INFO Channel 00/0 : 1[0] -> 0[0] [receive] via NET/Socket/0
+PC:425318:425365 [0] NCCL INFO [Proxy Progress] Device 0 CPU core 1
+pc1660s:1061:1061 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[0] [receive] via NET/Socket/0
+pc1660s:1061:1061 [0] NCCL INFO Channel 00/0 : 1[0] -> 0[0] [send] via NET/Socket/0
+pc1660s:1061:1061 [0] NCCL INFO Channel 01/0 : 1[0] -> 0[0] [send] via NET/Socket/0
+PC:425318:425318 [0] NCCL INFO Channel 01/0 : 1[0] -> 0[0] [receive] via NET/Socket/0
+PC:425318:425318 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[0] [send] via NET/Socket/0
+PC:425318:425318 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[0] [send] via NET/Socket/0
+PC:425318:425318 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 0
+PC:425318:425318 [0] NCCL INFO Connected all trees
+PC:425318:425318 [0] NCCL INFO Connected binomial trees
+pc1660s:1061:1061 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 0
+pc1660s:1061:1061 [0] NCCL INFO Connected all trees
+pc1660s:1061:1061 [0] NCCL INFO Connected binomial trees
+pc1660s:1061:1061 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so
+pc1660s:1061:1061 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+pc1660s:1061:1061 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 1 p2p channels per peer
+pc1660s:1061:1061 [0] NCCL INFO Rank 1 RMA strides: baseStride 0 userCtxStride 1 defaultUserStride 1 networkRmaSupport 0 (crossNic 1 contiguousRanksPerHost 1 numRmaCtx 1)
+pc1660s:1061:1061 [0] NCCL INFO symmetricSupport 0, cuMemEnable 0, globalGinSupport 0, cuMemGdrSupport 0, contiguousRanksPerHost 1, crossNicSupport 1
+PC:425318:425318 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so
+PC:425318:425318 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+pc1660s:1061:1061 [0] NCCL INFO ncclCommInitRank comm 0x634a1bc756b0 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0xb6d38e82ff4887e4 - Init COMPLETE
+pc1660s:1061:1061 [0] NCCL INFO Init timings - ncclCommInitRank: rank 1 nranks 2 total 0.97 (kernels 0.32, alloc 0.03, bootstrap 0.40, allgathers 0.04, topo 0.01, graphs 0.00, connections 0.18, rest 0.00)
+PC:425318:425318 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 1 p2p channels per peer
+PC:425318:425318 [0] NCCL INFO Rank 0 RMA strides: baseStride 0 userCtxStride 1 defaultUserStride 1 networkRmaSupport 0 (crossNic 1 contiguousRanksPerHost 1 numRmaCtx 1)
+PC:425318:425318 [0] NCCL INFO symmetricSupport 0, cuMemEnable 0, globalGinSupport 0, cuMemGdrSupport 0, contiguousRanksPerHost 1, crossNicSupport 1
+PC:425318:425318 [0] NCCL INFO CC Off, workFifoBytes 1048576
+PC:425318:425318 [0] NCCL INFO ncclCommInitRank comm 0x59a53b0dd110 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0xb6d38e82ff4887e4 - Init COMPLETE
+PC:425318:425318 [0] NCCL INFO Init timings - ncclCommInitRank: rank 0 nranks 2 total 0.89 (kernels 0.51, alloc 0.04, bootstrap 0.12, allgathers 0.03, topo 0.01, graphs 0.00, connections 0.18, rest 0.00)
++-----------------------+----------------------------------------------------+
+| Parameter             | Value                                              |
++-----------------------+----------------------------------------------------+
+| train data pattern    | dev/data/tinyshakespeare/tiny_shakespeare_train.bin |
+| val data pattern      | dev/data/tinyshakespeare/tiny_shakespeare_val.bin  |
+| output log dir        | NULL                                               |
+| checkpoint_every      | 0                                                  |
+| resume                | 0                                                  |
+| micro batch size B    | 2                                                  |
+| sequence length T     | 256                                                |
+| total batch size      | 3584                                               |
+| LR scheduler          | cosine                                             |
+| learning rate (LR)    | 3.000000e-04                                       |
+| warmup iterations     | 0                                                  |
+| final LR fraction     | 1.000000e+00                                       |
+| weight decay          | 0.000000e+00                                       |
+| skip update lossz     | 0.000000                                           |
+| skip update gradz     | 0.000000                                           |
+| max_steps             | 15                                                 |
+| val_loss_every        | 1000                                               |
+| val_max_steps         | 1                                                  |
+| sample_every          | 0                                                  |
+| genT                  | 64                                                 |
+| overfit_single_batch  | 0                                                  |
+| use_master_weights    | disabled                                           |
+| gelu_fusion           | 0                                                  |
+| recompute             | 1                                                  |
++-----------------------+----------------------------------------------------+
+| device                | NVIDIA GeForce GTX 1650                            |
+| peak TFlops           | -1.0                                               |
+| precision             | FP32                                               |
++-----------------------+----------------------------------------------------+
+| weight init method    | gpt2_124M.bin                                      |
+| max_sequence_length T | 1024                                               |
+| vocab_size V          | 50257                                              |
+| padded_vocab_size Vp  | 50304                                              |
+| num_layers L          | 12                                                 |
+| num_heads NH          | 12                                                 |
+| channels C            | 768                                                |
+| num_parameters        | 124475904                                          |
++-----------------------+----------------------------------------------------+
+| train_num_batches     | 15                                                 |
+| val_num_batches       | 1                                                  |
++-----------------------+----------------------------------------------------+
+| run hellaswag         | no                                                 |
++-----------------------+----------------------------------------------------+
+| Zero Optimization is disabled                                              |
+| num_processes         | 2                                                  |
+| zero_stage            | 0                                                  |
++-----------------------+----------------------------------------------------+
+HellaSwag eval not found at dev/data/hellaswag/hellaswag_val.bin, skipping its evaluation
+You can run `python dev/data/hellaswag.py` to export and use it with `-h 1`.
+num_parameters: 124475904 => bytes: 497903616
+allocated 474 MiB for model parameters
+batch_size B=2 * seq_len T=256 * num_processes=2 and total_batch_size=3584
+=> setting grad_accum_steps=3
+allocating 474 MiB for parameter gradients
+allocating 402 MiB for activations
+allocating 474 MiB for AdamW optimizer state m
+allocating 474 MiB for AdamW optimizer state v
+device memory usage: 3210 MiB / 4095 MiB
+memory per sequence: 201 MiB
+ -> estimated maximum batch size: 6
+!!!!!!!!
+WARNING:
+- The training sequence length is: T=256 (set with -t)
+- The model's max sequence length is: max_seq_len=1024
+You are attempting to train with a sequence length shorter than the model's max.
+This will lead to unused parameters in the wpe position embedding weights.
+If you know what you're doing you can ignore this warning.
+If you're like ???, you are most likely misconfiguring your training run.
+---> HINT: If you're training GPT-2 use -t 1024. If GPT-3, use -t 2048.
+!!!!!!!!
+val loss 4.847355
+step    1/15 | loss 4.788634 | lr 3.00e-04 | total 23198.38 ms | compute 14957.52 ms | comm exposta 8209.58 ms | espera 11.76 ms
+step    2/15 | loss 4.495063 | lr 3.00e-04 | total 27360.94 ms | compute 16634.93 ms | comm exposta 10701.02 ms | espera 0.20 ms
+step    3/15 | loss 4.442317 | lr 3.00e-04 | total 25877.14 ms | compute 17229.30 ms | comm exposta 8622.58 ms | espera 0.22 ms
+step    4/15 | loss 4.235518 | lr 3.00e-04 | total 37737.97 ms | compute 22467.58 ms | comm exposta 15245.31 ms | espera 0.26 ms
+step    5/15 | loss 3.996613 | lr 3.00e-04 | total 47224.33 ms | compute 29367.82 ms | comm exposta 17831.49 ms | espera 9.08 ms
+step    6/15 | loss 3.902741 | lr 3.00e-04 | total 56173.23 ms | compute 33029.23 ms | comm exposta 23118.91 ms | espera 56.07 ms
+step    7/15 | loss 4.084476 | lr 3.00e-04 | total 59196.54 ms | compute 38448.06 ms | comm exposta 20723.28 ms | espera 0.37 ms
+step    8/15 | loss 4.119955 | lr 3.00e-04 | total 54873.04 ms | compute 34719.99 ms | comm exposta 20127.87 ms | espera 0.23 ms
+step    9/15 | loss 3.734337 | lr 3.00e-04 | total 55972.76 ms | compute 35553.25 ms | comm exposta 20394.10 ms | espera 0.34 ms
+step   10/15 | loss 3.618436 | lr 3.00e-04 | total 54978.56 ms | compute 34772.64 ms | comm exposta 20180.51 ms | espera 0.28 ms
+step   11/15 | loss 4.008035 | lr 3.00e-04 | total 59388.48 ms | compute 38869.92 ms | comm exposta 20493.31 ms | espera 31.06 ms
+step   12/15 | loss 3.676016 | lr 3.00e-04 | total 55523.63 ms | compute 35091.09 ms | comm exposta 20407.01 ms | espera 27.61 ms
+step   13/15 | loss 3.563104 | lr 3.00e-04 | total 56036.15 ms | compute 35750.93 ms | comm exposta 20259.78 ms | espera 21.06 ms
+step   14/15 | loss 3.758630 | lr 3.00e-04 | total 57389.44 ms | compute 35895.63 ms | comm exposta 21468.68 ms | espera 17.13 ms
+step   15/15 | loss 3.493333 | lr 3.00e-04 | total 56148.98 ms | compute 35141.71 ms | comm exposta 20982.12 ms | espera 0.19 ms
+val loss 3.995270
+total average iteration time: 50277.227402 ms

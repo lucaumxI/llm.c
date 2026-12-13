@@ -1,0 +1,137 @@
+PC:420605:420605 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to eth1,eth0
+PC:420605:420605 [0] NCCL INFO Bootstrap : Using eth1:192.168.15.75<0>
+Guilherme:710300:710300 [0] NCCL INFO cudaDriverVersion 13030
+
+Guilherme:710300:710300 [0] misc/cudawrap.cc:134 NCCL WARN Retrieve cuGetErrorString failed with 34 status 0
+
+Guilherme:710300:710300 [0] misc/cudawrap.cc:203 NCCL WARN CUDA some PFN functions not found in the library
+Guilherme:710300:710300 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to eth1,eth0
+Guilherme:710300:710300 [0] NCCL INFO Bootstrap : Using eth0:192.168.15.26<0>
+Guilherme:710300:710300 [0] NCCL INFO NCCL version 2.22.3+cuda12.1
+PC:420605:420605 [0] NCCL INFO cudaDriverVersion 13040
+
+PC:420605:420605 [0] misc/cudawrap.cc:134 NCCL WARN Retrieve cuGetErrorString failed with 34 status 0
+
+PC:420605:420605 [0] misc/cudawrap.cc:203 NCCL WARN CUDA some PFN functions not found in the library
+PC:420605:420605 [0] NCCL INFO NCCL version 2.22.3+cuda12.1
+PC:420605:420605 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so. Using internal network plugin.
+PC:420605:420605 [0] NCCL INFO NCCL_IB_DISABLE set by environment to 1.
+PC:420605:420605 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to eth1,eth0
+PC:420605:420605 [0] NCCL INFO NET/Socket : Using [0]eth1:192.168.15.75<0>
+PC:420605:420605 [0] NCCL INFO Using network Socket
+Guilherme:710300:710300 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so. Using internal network plugin.
+Guilherme:710300:710300 [0] NCCL INFO NCCL_IB_DISABLE set by environment to 1.
+Guilherme:710300:710300 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to eth1,eth0
+Guilherme:710300:710300 [0] NCCL INFO NET/Socket : Using [0]eth0:192.168.15.26<0>
+Guilherme:710300:710300 [0] NCCL INFO Using network Socket
+Guilherme:710300:710300 [0] NCCL INFO ncclCommInitRank comm 0x61dd6ba3f940 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0x19438eb69cac7814 - Init START
+Guilherme:710300:710300 [0] NCCL INFO NCCL_CUMEM_ENABLE set by environment to 0.
+PC:420605:420605 [0] NCCL INFO ncclCommInitRank comm 0x57eda0e30a70 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0x19438eb69cac7814 - Init START
+PC:420605:420605 [0] NCCL INFO NCCL_CUMEM_ENABLE set by environment to 0.
+Guilherme:710300:710300 [0] NCCL INFO NCCL_P2P_LEVEL set by environment to LOC
+PC:420605:420605 [0] NCCL INFO NCCL_P2P_LEVEL set by environment to LOC
+PC:420605:420605 [0] NCCL INFO comm 0x57eda0e30a70 rank 0 nRanks 2 nNodes 2 localRanks 1 localRank 0 MNNVL 0
+PC:420605:420605 [0] NCCL INFO Channel 00/02 :    0   1
+PC:420605:420605 [0] NCCL INFO Channel 01/02 :    0   1
+PC:420605:420605 [0] NCCL INFO Trees [0] 1/-1/-1->0->-1 [1] -1/-1/-1->0->1
+PC:420605:420605 [0] NCCL INFO P2P Chunksize set to 131072
+Guilherme:710300:710300 [0] NCCL INFO comm 0x61dd6ba3f940 rank 1 nRanks 2 nNodes 2 localRanks 1 localRank 0 MNNVL 0
+Guilherme:710300:710300 [0] NCCL INFO Trees [0] -1/-1/-1->1->0 [1] 0/-1/-1->1->-1
+Guilherme:710300:710300 [0] NCCL INFO P2P Chunksize set to 131072
+Guilherme:710300:710300 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[0] [receive] via NET/Socket/0
+PC:420605:420605 [0] NCCL INFO Channel 00/0 : 1[0] -> 0[0] [receive] via NET/Socket/0
+Guilherme:710300:710300 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[0] [receive] via NET/Socket/0
+Guilherme:710300:710300 [0] NCCL INFO Channel 00/0 : 1[0] -> 0[0] [send] via NET/Socket/0
+Guilherme:710300:710300 [0] NCCL INFO Channel 01/0 : 1[0] -> 0[0] [send] via NET/Socket/0
+PC:420605:420605 [0] NCCL INFO Channel 01/0 : 1[0] -> 0[0] [receive] via NET/Socket/0
+PC:420605:420605 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[0] [send] via NET/Socket/0
+PC:420605:420605 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[0] [send] via NET/Socket/0
+PC:420605:420605 [0] NCCL INFO Connected all rings
+PC:420605:420605 [0] NCCL INFO Connected all trees
+Guilherme:710300:710300 [0] NCCL INFO Connected all rings
+Guilherme:710300:710300 [0] NCCL INFO Connected all trees
+Guilherme:710300:710300 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+Guilherme:710300:710300 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 2 p2p channels per peer
+PC:420605:420605 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+PC:420605:420605 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 2 p2p channels per peer
+PC:420605:420605 [0] NCCL INFO CC Off, Multi-GPU CC Off, workFifoBytes 1048576
+PC:420605:420605 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so libnccl-net.so. Using internal tuner plugin.
+PC:420605:420605 [0] NCCL INFO ncclCommInitRank comm 0x57eda0e30a70 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0x19438eb69cac7814 - Init COMPLETE
+PC:420605:420605 [0] NCCL INFO Init timings: rank 0 nranks 2 total 0.64 (kernels 0.32, bootstrap 0.17, allgathers 0.01, topo 0.01, graphs 0.00, connections 0.13, rest 0.00)
+Guilherme:710300:710300 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so libnccl-net.so. Using internal tuner plugin.
+Guilherme:710300:710300 [0] NCCL INFO ncclCommInitRank comm 0x61dd6ba3f940 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0x19438eb69cac7814 - Init COMPLETE
+Guilherme:710300:710300 [0] NCCL INFO Init timings: rank 1 nranks 2 total 0.65 (kernels 0.38, bootstrap 0.11, allgathers 0.02, topo 0.00, graphs 0.00, connections 0.13, rest 0.00)
++-----------------------+----------------------------------------------------+
+| Parameter             | Value                                              |
++-----------------------+----------------------------------------------------+
+| train data pattern    | dev/data/tinyshakespeare/tiny_shakespeare_train.bin |
+| val data pattern      | dev/data/tinyshakespeare/tiny_shakespeare_val.bin  |
+| output log dir        | NULL                                               |
+| checkpoint_every      | 0                                                  |
+| resume                | 0                                                  |
+| micro batch size B    | 2                                                  |
+| sequence length T     | 256                                                |
+| total batch size      | 3584                                               |
+| LR scheduler          | cosine                                             |
+| learning rate (LR)    | 3.000000e-04                                       |
+| warmup iterations     | 0                                                  |
+| final LR fraction     | 1.000000e+00                                       |
+| weight decay          | 0.000000e+00                                       |
+| skip update lossz     | 0.000000                                           |
+| skip update gradz     | 0.000000                                           |
+| max_steps             | 15                                                 |
+| val_loss_every        | 1000                                               |
+| val_max_steps         | 1                                                  |
+| sample_every          | 0                                                  |
+| genT                  | 64                                                 |
+| overfit_single_batch  | 0                                                  |
+| use_master_weights    | disabled                                           |
+| gelu_fusion           | 0                                                  |
+| recompute             | 1                                                  |
++-----------------------+----------------------------------------------------+
+| device                | NVIDIA GeForce GTX 1650                            |
+| peak TFlops           | -1.0                                               |
+| precision             | FP32                                               |
++-----------------------+----------------------------------------------------+
+| weight init method    | gpt2_124M.bin                                      |
+| max_sequence_length T | 1024                                               |
+| vocab_size V          | 50257                                              |
+| padded_vocab_size Vp  | 50304                                              |
+| num_layers L          | 12                                                 |
+| num_heads NH          | 12                                                 |
+| channels C            | 768                                                |
+| num_parameters        | 124475904                                          |
++-----------------------+----------------------------------------------------+
+| train_num_batches     | 15                                                 |
+| val_num_batches       | 1                                                  |
++-----------------------+----------------------------------------------------+
+| run hellaswag         | no                                                 |
++-----------------------+----------------------------------------------------+
+| Zero Optimization is disabled                                              |
+| num_processes         | 2                                                  |
+| zero_stage            | 0                                                  |
++-----------------------+----------------------------------------------------+
+HellaSwag eval not found at dev/data/hellaswag/hellaswag_val.bin, skipping its evaluation
+You can run `python dev/data/hellaswag.py` to export and use it with `-h 1`.
+num_parameters: 124475904 => bytes: 497903616
+allocated 474 MiB for model parameters
+batch_size B=2 * seq_len T=256 * num_processes=2 and total_batch_size=3584
+=> setting grad_accum_steps=3
+allocating 474 MiB for parameter gradients
+allocating 402 MiB for activations
+allocating 474 MiB for AdamW optimizer state m
+allocating 474 MiB for AdamW optimizer state v
+
+PC:420605:420605 [0] misc/strongstream.cc:60 NCCL WARN Cuda failure 'CUDA driver is a stub library'
+PC:420605:420605 [0] NCCL INFO enqueue.cc:2029 -> 1
+PC:420605:420605 [0] NCCL INFO enqueue.cc:2070 -> 1
+PC:420605:420605 [0] NCCL INFO enqueue.cc:2075 -> 1
+PC:420605:420605 [0] NCCL INFO collectives.cc:113 -> 1
+[NCCL ERROR] at file llmc/zero.cuh:588:
+unhandled cuda error (run with NCCL_DEBUG=INFO for details)
+--------------------------------------------------------------------------
+prte detected that one or more processes exited with non-zero status,
+thus causing the job to be terminated. The first process to do so was:
+
+   Process name: [prte-PC-420592@1,0] Exit code:    1
+--------------------------------------------------------------------------
